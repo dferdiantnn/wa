@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WA Promo Sender — Kirim Tanpa Save Nomor</title>
+  <style>
+    :root {
+      --bg: #f8f7f4;
+      --card: #ffffff;
+      --text: #1c1917;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --wa: #16a34a;
+      --wa-hover: #15803d;
+      --accent: #f59e0b;
+      --accent-soft: #fef3c7;
+      --danger: #dc2626;
+      --done-bg: #f0fdf4;
+      --done-text: #166534;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px 16px 48px;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: #eceae4;
+      padding: 3px;
+      border-radius: 10px;
+      gap: 2px;
+    }
+
+    .mode-switch button {
+      border: none;
+      background: transparent;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .mode-switch button.active {
+      background: var(--card);
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 760px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    }
+
+    label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-weight: 600;
+      font-size: 0.92rem;
+      margin-bottom: 6px;
+    }
+
+    .hint {
+      font-weight: 400;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 170px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      resize: vertical;
+      color: var(--text);
+      background: #fcfcfb;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: var(--wa);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.12);
+    }
+
+    .meta-row {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #f3f4f6;
+      color: #374151;
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+
+    .chip.warn { background: var(--accent-soft); color: #92400e; }
+    .chip.bad { background: #fee2e2; color: #991b1b; }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.12s, transform 0.05s;
+    }
+
+    .btn:hover:not(:disabled) { background: #f3f4f6; }
+    .btn:active:not(:disabled) { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--wa);
+      border-color: var(--wa);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) { background: var(--wa-hover); }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      border-radius: 7px;
+    }
+
+    .btn-ghost-danger {
+      color: var(--danger);
+      border-color: transparent;
+      background: transparent;
+    }
+
+    .btn-ghost-danger:hover:not(:disabled) { background: #fee2e2; }
+
+    .queue-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .progress-wrap {
+      flex: 1 1 220px;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .progress-bar {
+      height: 8px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--wa);
+      transition: width 0.2s ease;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .queue-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .queue-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+    }
+
+    .queue-item.done {
+      background: var(--done-bg);
+      border-color: #bbf7d0;
+    }
+
+    .item-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .item-index {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #f3f4f6;
+      color: #4b5563;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .queue-item.done .item-index {
+      background: var(--wa);
+      color: #fff;
+    }
+
+    .item-phone {
+      font-weight: 600;
+      font-size: 0.94rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .item-name {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .item-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-pill {
+      border: none;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: #f3f4f6;
+      color: #4b5563;
+    }
+
+    .queue-item.done .status-pill {
+      background: #dcfce7;
+      color: var(--done-text);
+    }
+
+    .empty {
+      text-align: center;
+      padding: 28px 12px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .preview-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: #dcfce7;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: #14532d;
+    }
+
+    .preview-title {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #166534;
+      margin-bottom: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>WA Promo Sender</h1>
+        <p class="subtitle">Kirim pesan ke banyak nomor WhatsApp tanpa perlu save kontak.</p>
+      </div>
+      <div class="mode-switch" role="group" aria-label="Target buka WhatsApp">
+        <button type="button" id="modeApp" class="active">wa.me (App / HP)</button>
+        <button type="button" id="modeWeb">WhatsApp Web (Laptop)</button>
+      </div>
+    </header>
+
+    <section class="grid">
+      <div class="card">
+        <label for="numbersInput">
+          <span>1. Daftar Nomor WhatsApp</span>
+          <span class="hint">1 nomor per baris (opsional: <code>0812xxx, Nama</code>)</span>
+        </label>
+        <textarea
+          id="numbersInput"
+          placeholder="Contoh:&#10;0812-3456-7890&#10;+62 813 9876 5432, Budi&#10;6285711223344, Ibu Sari"
+        ></textarea>
+        <div class="meta-row">
+          <div id="parseStats"></div>
+          <button type="button" class="btn btn-sm btn-ghost-danger" id="clearNumbersBtn">Bersihkan Nomor</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <label for="messageInput">
+          <span>2. Format Pesan Promo</span>
+          <span class="hint">Gunakan <code>{nama}</code> bila menyertakan nama</span>
+        </label>
+        <textarea
+          id="messageInput"
+          placeholder="Halo Kak {nama}! 👋&#10;Bulan ini ada promo spesial dari HokBen nih...&#10;&#10;Yuk mampir atau pesan sekarang!"
+        ></textarea>
+        <div class="meta-row">
+          <button type="button" class="btn btn-sm" id="insertNameBtn">+ Sisipkan {nama}</button>
+          <span id="charCount">0 karakter</span>
+        </div>
+        <div class="preview-box" id="previewBox" hidden>
+          <div class="preview-title">Preview Pesan (penerima pertama)</div>
+          <div id="previewText"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="queue-header">
+        <div class="progress-wrap">
+          <div class="progress-label">
+            <span>3. Antrean Pengiriman</span>
+            <span id="progressText">0 / 0 terkirim</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn btn-sm" id="resetStatusBtn" disabled>Reset Status</button>
+          <button type="button" class="btn btn-primary" id="sendNextBtn" disabled>
+            Kirim Berikutnya →
+          </button>
+        </div>
+      </div>
+
+      <ul class="queue-list" id="queueList"></ul>
+      <div class="empty" id="emptyState">
+        Masukkan daftar nomor di atas untuk membuat antrean kirim.
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "wa_promo_sender_v1";
+
+    // Core helpers kept pure so parsing & URL building are deterministic and testable.
+    function normalizePhone(raw) {
+      const digits = raw.replace(/\D/g, "");
+      if (!digits) return null;
+      let normalized = digits;
+      if (normalized.startsWith("0")) {
+        normalized = "62" + normalized.slice(1);
+      } else if (normalized.startsWith("8")) {
+        normalized = "62" + normalized;
+      }
+      if (normalized.length < 9 || normalized.length > 15) return null;
+      return normalized;
+    }
+
+    function parseContacts(rawText) {
+      const lines = rawText.split(/\r?\n/);
+      const seen = new Set();
+      const contacts = [];
+      let duplicates = 0;
+      let invalid = 0;
+
+      for (const rawLine of lines) {
+        const line = rawLine.trim();
+        if (!line) continue;
+
+        const parts = line.split(/[,;\t]+/).map(s => s.trim()).filter(Boolean);
+        // If every comma/semicolon-separated item is a valid phone number, treat them as multiple numbers.
+        const allPhones = parts.length > 1 && parts.every(p => normalizePhone(p) !== null);
+        const entries = allPhones
+          ? parts.map(p => ({ rawPhone: p, name: "" }))
+          : [{ rawPhone: parts[0] || "", name: parts.slice(1).join(" ") }];
+
+        for (const entry of entries) {
+          const phone = normalizePhone(entry.rawPhone);
+          if (!phone) {
+            invalid++;
+            continue;
+          }
+          if (seen.has(phone)) {
+            duplicates++;
+            continue;
+          }
+          seen.add(phone);
+          contacts.push({ phone, name: entry.name });
+        }
+      }
+      return { contacts, duplicates, invalid };
+    }
+
+    function formatMessage(template, name) {
+      return template
+        .replace(/\{nama\}/gi, name || "")
+        .replace(/[ \t]{2,}/g, " ")
+        .replace(/ ([!?,.:])/g, "$1")
+        .trim();
+    }
+
+    function buildWhatsAppUrl(phone, text, mode) {
+      const encoded = encodeURIComponent(text);
+      if (mode === "web") {
+        return `https://web.whatsapp.com/send?phone=${phone}&text=${encoded}`;
+      }
+      return `https://wa.me/${phone}?text=${encoded}`;
+    }
+
+    function formatDisplayPhone(phone) {
+      if (phone.startsWith("62")) {
+        const rest = phone.slice(2);
+        return `+62 ${rest.replace(/(\d{3})(\d{4})(\d+)/, "$1-$2-$3")}`;
+      }
+      return `+${phone}`;
+    }
+
+    // App state
+    let state = {
+      numbersRaw: "",
+      message: "",
+      mode: "app", // "app" | "web"
+      sentPhones: []
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      if (saved && typeof saved === "object") {
+        state = { ...state, ...saved };
+        if (!Array.isArray(state.sentPhones)) state.sentPhones = [];
+      }
+    } catch (_) {
+      // Ignore corrupt storage
+    }
+
+    const els = {
+      numbersInput: document.getElementById("numbersInput"),
+      messageInput: document.getElementById("messageInput"),
+      parseStats: document.getElementById("parseStats"),
+      charCount: document.getElementById("charCount"),
+      previewBox: document.getElementById("previewBox"),
+      previewText: document.getElementById("previewText"),
+      progressText: document.getElementById("progressText"),
+      progressFill: document.getElementById("progressFill"),
+      queueList: document.getElementById("queueList"),
+      emptyState: document.getElementById("emptyState"),
+      sendNextBtn: document.getElementById("sendNextBtn"),
+      resetStatusBtn: document.getElementById("resetStatusBtn"),
+      clearNumbersBtn: document.getElementById("clearNumbersBtn"),
+      insertNameBtn: document.getElementById("insertNameBtn"),
+      modeApp: document.getElementById("modeApp"),
+      modeWeb: document.getElementById("modeWeb")
+    };
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (_) {
+        // Ignore storage quota errors
+      }
+    }
+
+    let currentContacts = [];
+
+    function render() {
+      const { contacts, duplicates, invalid } = parseContacts(state.numbersRaw);
+      currentContacts = contacts;
+      const sentSet = new Set(state.sentPhones);
+
+      // Mode buttons
+      els.modeApp.classList.toggle("active", state.mode === "app");
+      els.modeWeb.classList.toggle("active", state.mode === "web");
+
+      // Parse stats
+      const chips = [];
+      chips.push(`<span class="chip">${contacts.length} valid</span>`);
+      if (duplicates > 0) chips.push(`<span class="chip warn">${duplicates} duplikat dilewati</span>`);
+      if (invalid > 0) chips.push(`<span class="chip bad">${invalid} tidak valid</span>`);
+      els.parseStats.innerHTML = chips.join(" ");
+
+      // Message stats & preview
+      els.charCount.textContent = `${state.message.length} karakter`;
+      if (state.message.trim()) {
+        const sampleName = contacts[0]?.name || "";
+        els.previewText.textContent = formatMessage(state.message, sampleName);
+        els.previewBox.hidden = false;
+      } else {
+        els.previewBox.hidden = true;
+      }
+
+      // Progress
+      const sentCount = contacts.filter(c => sentSet.has(c.phone)).length;
+      const total = contacts.length;
+      const pct = total ? Math.round((sentCount / total) * 100) : 0;
+      els.progressText.textContent = `${sentCount} / ${total} terkirim`;
+      els.progressFill.style.width = `${pct}%`;
+
+      const nextPending = contacts.find(c => !sentSet.has(c.phone));
+      els.sendNextBtn.disabled = !nextPending;
+      els.sendNextBtn.textContent = nextPending
+        ? `Kirim Berikutnya (${nextPending.name || formatDisplayPhone(nextPending.phone)}) →`
+        : total > 0
+          ? "Semua Sudah Dibuka ✓"
+          : "Kirim Berikutnya →";
+      els.resetStatusBtn.disabled = sentCount === 0;
+
+      // Queue list
+      els.emptyState.hidden = total > 0;
+      els.queueList.innerHTML = "";
+      contacts.forEach((contact, idx) => {
+        const isDone = sentSet.has(contact.phone);
+        const li = document.createElement("li");
+        li.className = `queue-item${isDone ? " done" : ""}`;
+
+        const info = document.createElement("div");
+        info.className = "item-info";
+
+        const badge = document.createElement("span");
+        badge.className = "item-index";
+        badge.textContent = isDone ? "✓" : String(idx + 1);
+
+        const textWrap = document.createElement("div");
+        const phoneEl = document.createElement("div");
+        phoneEl.className = "item-phone";
+        phoneEl.textContent = formatDisplayPhone(contact.phone);
+        textWrap.appendChild(phoneEl);
+
+        if (contact.name) {
+          const nameEl = document.createElement("div");
+          nameEl.className = "item-name";
+          nameEl.textContent = contact.name;
+          textWrap.appendChild(nameEl);
+        }
+
+        info.appendChild(badge);
+        info.appendChild(textWrap);
+
+        const actions = document.createElement("div");
+        actions.className = "item-actions";
+
+        const statusBtn = document.createElement("button");
+        statusBtn.type = "button";
+        statusBtn.className = "status-pill";
+        statusBtn.title = "Klik untuk ubah status";
+        statusBtn.textContent = isDone ? "Sudah dibuka" : "Menunggu";
+        statusBtn.addEventListener("click", () => toggleSent(contact.phone));
+
+        const sendBtn = document.createElement("button");
+        sendBtn.type = "button";
+        sendBtn.className = `btn btn-sm ${isDone ? "" : "btn-primary"}`;
+        sendBtn.textContent = isDone ? "Kirim Ulang" : "Kirim WA";
+        sendBtn.addEventListener("click", () => openAndMark(contact));
+
+        actions.appendChild(statusBtn);
+        actions.appendChild(sendBtn);
+
+        li.appendChild(info);
+        li.appendChild(actions);
+        els.queueList.appendChild(li);
+      });
+    }
+
+    function openAndMark(contact) {
+      const msg = formatMessage(state.message, contact.name);
+      const url = buildWhatsAppUrl(contact.phone, msg, state.mode);
+      window.open(url, "_blank", "noopener,noreferrer");
+
+      if (!state.sentPhones.includes(contact.phone)) {
+        state.sentPhones.push(contact.phone);
+        saveState();
+        render();
+      }
+    }
+
+    function toggleSent(phone) {
+      const idx = state.sentPhones.indexOf(phone);
+      if (idx >= 0) {
+        state.sentPhones.splice(idx, 1);
+      } else {
+        state.sentPhones.push(phone);
+      }
+      saveState();
+      render();
+    }
+
+    // Event wiring
+    els.numbersInput.value = state.numbersRaw;
+    els.messageInput.value = state.message;
+
+    els.numbersInput.addEventListener("input", (e) => {
+      state.numbersRaw = e.target.value;
+      saveState();
+      render();
+    });
+
+    els.messageInput.addEventListener("input", (e) => {
+      state.message = e.target.value;
+      saveState();
+      render();
+    });
+
+    els.modeApp.addEventListener("click", () => {
+      state.mode = "app";
+      saveState();
+      render();
+    });
+
+    els.modeWeb.addEventListener("click", () => {
+      state.mode = "web";
+      saveState();
+      render();
+    });
+
+    els.sendNextBtn.addEventListener("click", () => {
+      const sentSet = new Set(state.sentPhones);
+      const next = currentContacts.find(c => !sentSet.has(c.phone));
+      if (next) openAndMark(next);
+    });
+
+    els.resetStatusBtn.addEventListener("click", () => {
+      state.sentPhones = [];
+      saveState();
+      render();
+    });
+
+    els.clearNumbersBtn.addEventListener("click", () => {
+      if (!state.numbersRaw.trim()) return;
+      state.numbersRaw = "";
+      state.sentPhones = [];
+      els.numbersInput.value = "";
+      saveState();
+      render();
+    });
+
+    els.insertNameBtn.addEventListener("click", () => {
+      const el = els.messageInput;
+      const start = el.selectionStart ?? el.value.length;
+      const end = el.selectionEnd ?? el.value.length;
+      el.value = el.value.slice(0, start) + "{nama}" + el.value.slice(end);
+      state.message = el.value;
+      saveState();
+      render();
+      el.focus();
+      el.setSelectionRange(start + 6, start + 6);
+    });
+
+    render();
+  </script>
+</body>
+</html>
