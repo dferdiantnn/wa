@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>WA Promo Sender — Kirim Tanpa Save Nomor</title>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" defer></script>
   <style>
     :root {
       --bg: #f8f7f4;
@@ -16,6 +17,7 @@
       --accent: #f59e0b;
       --accent-soft: #fef3c7;
       --danger: #dc2626;
+      --danger-bg: #fee2e2;
       --done-bg: #f0fdf4;
       --done-text: #166534;
     }
@@ -58,7 +60,7 @@
       font-size: 0.9rem;
     }
 
-    .mode-switch {
+    .mode-switch, .filter-tabs {
       display: inline-flex;
       background: #eceae4;
       padding: 3px;
@@ -66,7 +68,7 @@
       gap: 2px;
     }
 
-    .mode-switch button {
+    .mode-switch button, .filter-tabs button {
       border: none;
       background: transparent;
       padding: 6px 12px;
@@ -77,7 +79,7 @@
       cursor: pointer;
     }
 
-    .mode-switch button.active {
+    .mode-switch button.active, .filter-tabs button.active {
       background: var(--card);
       color: var(--text);
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
@@ -102,13 +104,15 @@
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
     }
 
-    label {
+    label.field-label {
       display: flex;
       justify-content: space-between;
       align-items: baseline;
+      flex-wrap: wrap;
+      gap: 4px;
       font-weight: 600;
       font-size: 0.92rem;
-      margin-bottom: 6px;
+      margin-bottom: 8px;
     }
 
     .hint {
@@ -117,14 +121,54 @@
       color: var(--muted);
     }
 
+    .dropzone {
+      border: 1.5px dashed #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      background: #fafaf9;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--wa);
+      background: #f0fdf4;
+    }
+
+    .dropzone-text {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .dropzone-text strong {
+      color: var(--text);
+    }
+
+    .file-feedback {
+      margin-bottom: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+
+    .file-feedback.ok { background: var(--done-bg); color: var(--done-text); border: 1px solid #bbf7d0; }
+    .file-feedback.err { background: var(--danger-bg); color: #991b1b; border: 1px solid #fecaca; }
+
     textarea {
       width: 100%;
-      min-height: 170px;
+      min-height: 160px;
       padding: 10px 12px;
       border: 1px solid var(--border);
       border-radius: 10px;
       font-family: inherit;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       resize: vertical;
       color: var(--text);
       background: #fcfcfb;
@@ -160,8 +204,9 @@
       font-weight: 600;
     }
 
+    .chip.ok { background: #dcfce7; color: var(--done-text); }
     .chip.warn { background: var(--accent-soft); color: #92400e; }
-    .chip.bad { background: #fee2e2; color: #991b1b; }
+    .chip.bad { background: var(--danger-bg); color: #991b1b; }
 
     .btn {
       border: 1px solid var(--border);
@@ -203,7 +248,7 @@
       background: transparent;
     }
 
-    .btn-ghost-danger:hover:not(:disabled) { background: #fee2e2; }
+    .btn-ghost-danger:hover:not(:disabled) { background: var(--danger-bg); }
 
     .queue-header {
       display: flex;
@@ -215,13 +260,13 @@
     }
 
     .progress-wrap {
-      flex: 1 1 220px;
+      flex: 1 1 240px;
     }
 
     .progress-label {
       display: flex;
       justify-content: space-between;
-      font-size: 0.85rem;
+      font-size: 0.86rem;
       font-weight: 600;
       margin-bottom: 5px;
     }
@@ -238,6 +283,17 @@
       width: 0%;
       background: var(--wa);
       transition: width 0.2s ease;
+    }
+
+    .trace-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
     }
 
     .actions {
@@ -304,9 +360,17 @@
       font-variant-numeric: tabular-nums;
     }
 
-    .item-name {
-      font-size: 0.82rem;
+    .item-sub {
+      font-size: 0.78rem;
       color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .trace-time {
+      color: var(--done-text);
+      font-weight: 600;
     }
 
     .item-actions {
@@ -364,7 +428,7 @@
     <header>
       <div>
         <h1>WA Promo Sender</h1>
-        <p class="subtitle">Kirim pesan ke banyak nomor WhatsApp tanpa perlu save kontak.</p>
+        <p class="subtitle">Upload file atau paste nomor bebas format, kirim promo WA tanpa save kontak.</p>
       </div>
       <div class="mode-switch" role="group" aria-label="Target buka WhatsApp">
         <button type="button" id="modeApp" class="active">wa.me (App / HP)</button>
@@ -374,13 +438,23 @@
 
     <section class="grid">
       <div class="card">
-        <label for="numbersInput">
+        <label class="field-label" for="numbersInput">
           <span>1. Daftar Nomor WhatsApp</span>
-          <span class="hint">1 nomor per baris (opsional: <code>0812xxx, Nama</code>)</span>
+          <span class="hint">Bebas format: <code>08xx</code>, <code>+62</code>, <code>xxxx-xxxx</code></span>
         </label>
+
+        <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Upload file nomor telepon">
+          <div class="dropzone-text">
+            <strong>Import dari file apa saja</strong> (.xlsx, .xls, .csv, .txt, .vcf, dll.)
+          </div>
+          <span class="btn btn-sm">Pilih File</span>
+          <input type="file" id="fileInput" hidden />
+        </div>
+        <div id="fileFeedback" class="file-feedback" hidden></div>
+
         <textarea
           id="numbersInput"
-          placeholder="Contoh:&#10;0812-3456-7890&#10;+62 813 9876 5432, Budi&#10;6285711223344, Ibu Sari"
+          placeholder="Atau paste langsung di sini, bebas format:&#10;0812-3456-7890&#10;+62 813 9876 5432, Budi&#10;Ibu Sari 0857.1122.3344&#10;811-2233-4455"
         ></textarea>
         <div class="meta-row">
           <div id="parseStats"></div>
@@ -389,9 +463,9 @@
       </div>
 
       <div class="card">
-        <label for="messageInput">
+        <label class="field-label" for="messageInput">
           <span>2. Format Pesan Promo</span>
-          <span class="hint">Gunakan <code>{nama}</code> bila menyertakan nama</span>
+          <span class="hint">Gunakan <code>{nama}</code> bila ada nama customer</span>
         </label>
         <textarea
           id="messageInput"
@@ -412,43 +486,85 @@
       <div class="queue-header">
         <div class="progress-wrap">
           <div class="progress-label">
-            <span>3. Antrean Pengiriman</span>
-            <span id="progressText">0 / 0 terkirim</span>
+            <span>3. Antrean &amp; Trace Pengiriman</span>
+            <span id="progressText">0 / 0 sudah dipencet</span>
           </div>
           <div class="progress-bar">
             <div class="progress-fill" id="progressFill"></div>
           </div>
         </div>
         <div class="actions">
-          <button type="button" class="btn btn-sm" id="resetStatusBtn" disabled>Reset Status</button>
+          <button type="button" class="btn btn-sm" id="resetStatusBtn" disabled>Reset Trace</button>
           <button type="button" class="btn btn-primary" id="sendNextBtn" disabled>
             Kirim Berikutnya →
           </button>
         </div>
       </div>
 
+      <div class="trace-toolbar">
+        <div class="filter-tabs" role="tablist" aria-label="Filter trace pengiriman">
+          <button type="button" id="filterAll" class="active">Semua (0)</button>
+          <button type="button" id="filterPending">Belum Dipencet (0)</button>
+          <button type="button" id="filterDone">Sudah Dipencet (0)</button>
+        </div>
+        <span class="hint">Klik status untuk ubah manual jika perlu</span>
+      </div>
+
       <ul class="queue-list" id="queueList"></ul>
       <div class="empty" id="emptyState">
-        Masukkan daftar nomor di atas untuk membuat antrean kirim.
+        Upload file atau paste daftar nomor di atas untuk membuat antrean kirim.
       </div>
     </section>
   </div>
 
   <script>
-    const STORAGE_KEY = "wa_promo_sender_v1";
+    const STORAGE_KEY = "wa_promo_sender_v2";
+    const LEGACY_STORAGE_KEY = "wa_promo_sender_v1";
 
-    // Core helpers kept pure so parsing & URL building are deterministic and testable.
+    // Pure helpers for phone normalization, messy text/file extraction, and URL building.
+    function isLikelyDate(raw) {
+      const trimmed = raw.trim();
+      return /^\d{4}[-/.]\d{1,2}[-/.]\d{1,2}$/.test(trimmed) ||
+             /^\d{1,2}[-/.]\d{1,2}[-/.]\d{4}$/.test(trimmed);
+    }
+
     function normalizePhone(raw) {
-      const digits = raw.replace(/\D/g, "");
+      if (raw == null) return null;
+      const str = String(raw).trim();
+      if (!str || isLikelyDate(str)) return null;
+
+      const digits = str.replace(/\D/g, "");
       if (!digits) return null;
+
       let normalized = digits;
-      if (normalized.startsWith("0")) {
+      if (normalized.startsWith("0062")) {
+        normalized = "62" + normalized.slice(4);
+      } else if (normalized.startsWith("0")) {
         normalized = "62" + normalized.slice(1);
       } else if (normalized.startsWith("8")) {
         normalized = "62" + normalized;
       }
-      if (normalized.length < 9 || normalized.length > 15) return null;
+
+      if (normalized.length < 10 || normalized.length > 15) return null;
       return normalized;
+    }
+
+    // Finds phone candidates inside any messy line/string (e.g. "Budi - 0812-3456-7890").
+    function extractPhonesFromLine(line) {
+      const candidates = line.match(/(?:\+?\d[\d\s\-().]{7,18}\d)/g) || [];
+      const phones = [];
+      for (const cand of candidates) {
+        const normalized = normalizePhone(cand);
+        if (normalized) phones.push({ phone: normalized, raw: cand });
+      }
+      return phones;
+    }
+
+    function cleanLabelText(text) {
+      return text
+        .replace(/^[\s,;\-|:/()]+|[\s,;\-|:/()]+$/g, "")
+        .replace(/\s{2,}/g, " ")
+        .trim();
     }
 
     function parseContacts(rawText) {
@@ -462,28 +578,60 @@
         const line = rawLine.trim();
         if (!line) continue;
 
-        const parts = line.split(/[,;\t]+/).map(s => s.trim()).filter(Boolean);
-        // If every comma/semicolon-separated item is a valid phone number, treat them as multiple numbers.
-        const allPhones = parts.length > 1 && parts.every(p => normalizePhone(p) !== null);
-        const entries = allPhones
-          ? parts.map(p => ({ rawPhone: p, name: "" }))
-          : [{ rawPhone: parts[0] || "", name: parts.slice(1).join(" ") }];
+        const found = extractPhonesFromLine(line);
+        if (found.length === 0) {
+          invalid++;
+          continue;
+        }
 
-        for (const entry of entries) {
-          const phone = normalizePhone(entry.rawPhone);
-          if (!phone) {
-            invalid++;
-            continue;
-          }
-          if (seen.has(phone)) {
+        // If the line has a single phone number, any remaining text is treated as optional name.
+        const singleName = found.length === 1
+          ? cleanLabelText(line.replace(found[0].raw, ""))
+          : "";
+
+        for (const item of found) {
+          if (seen.has(item.phone)) {
             duplicates++;
             continue;
           }
-          seen.add(phone);
-          contacts.push({ phone, name: entry.name });
+          seen.add(item.phone);
+          contacts.push({ phone: item.phone, name: singleName });
         }
       }
       return { contacts, duplicates, invalid };
+    }
+
+    function extractContactsFromRows(rows) {
+      const seen = new Set();
+      const extracted = [];
+
+      for (const row of rows) {
+        if (!Array.isArray(row)) continue;
+        const cells = row.map(c => (c == null ? "" : String(c).trim())).filter(Boolean);
+        if (cells.length === 0) continue;
+
+        const rowPhones = [];
+        const textCells = [];
+
+        for (const cell of cells) {
+          const found = extractPhonesFromLine(cell);
+          if (found.length > 0) {
+            rowPhones.push(...found);
+          } else if (!/^\d+$/.test(cell) && !isLikelyDate(cell) && cell.length <= 60) {
+            textCells.push(cell);
+          }
+        }
+
+        if (rowPhones.length === 0) continue;
+
+        const rowName = rowPhones.length === 1 && textCells.length > 0 ? textCells[0] : "";
+        for (const item of rowPhones) {
+          if (seen.has(item.phone)) continue;
+          seen.add(item.phone);
+          extracted.push({ phone: item.phone, name: rowName });
+        }
+      }
+      return extracted;
     }
 
     function formatMessage(template, name) {
@@ -510,19 +658,41 @@
       return `+${phone}`;
     }
 
+    function formatTraceTime(isoString) {
+      if (!isoString) return "";
+      const d = new Date(isoString);
+      if (Number.isNaN(d.getTime())) return "";
+      return d.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+    }
+
     // App state
     let state = {
       numbersRaw: "",
       message: "",
       mode: "app", // "app" | "web"
-      sentPhones: []
+      filter: "all", // "all" | "pending" | "done"
+      // traceMap: { [phone]: { count: number, lastAt: string } }
+      traceMap: {}
     };
 
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
       if (saved && typeof saved === "object") {
         state = { ...state, ...saved };
-        if (!Array.isArray(state.sentPhones)) state.sentPhones = [];
+        if (!state.traceMap || typeof state.traceMap !== "object") state.traceMap = {};
+      } else {
+        // Migrate v1 state if present
+        const legacy = JSON.parse(localStorage.getItem(LEGACY_STORAGE_KEY) || "null");
+        if (legacy && typeof legacy === "object") {
+          state.numbersRaw = legacy.numbersRaw || "";
+          state.message = legacy.message || "";
+          state.mode = legacy.mode || "app";
+          if (Array.isArray(legacy.sentPhones)) {
+            for (const p of legacy.sentPhones) {
+              state.traceMap[p] = { count: 1, lastAt: "" };
+            }
+          }
+        }
       }
     } catch (_) {
       // Ignore corrupt storage
@@ -544,7 +714,13 @@
       clearNumbersBtn: document.getElementById("clearNumbersBtn"),
       insertNameBtn: document.getElementById("insertNameBtn"),
       modeApp: document.getElementById("modeApp"),
-      modeWeb: document.getElementById("modeWeb")
+      modeWeb: document.getElementById("modeWeb"),
+      dropzone: document.getElementById("dropzone"),
+      fileInput: document.getElementById("fileInput"),
+      fileFeedback: document.getElementById("fileFeedback"),
+      filterAll: document.getElementById("filterAll"),
+      filterPending: document.getElementById("filterPending"),
+      filterDone: document.getElementById("filterDone")
     };
 
     function saveState() {
@@ -555,25 +731,89 @@
       }
     }
 
+    function showFileFeedback(message, isError) {
+      els.fileFeedback.textContent = message;
+      els.fileFeedback.className = `file-feedback ${isError ? "err" : "ok"}`;
+      els.fileFeedback.hidden = false;
+    }
+
+    async function handleFileUpload(file) {
+      if (!file) return;
+      const ext = (file.name.split(".").pop() || "").toLowerCase();
+      let imported = [];
+
+      try {
+        if (["xlsx", "xls", "ods"].includes(ext)) {
+          if (typeof XLSX === "undefined") {
+            showFileFeedback("Library pembaca Excel masih memuat atau offline. Coba lagi atau export ke .csv.", true);
+            return;
+          }
+          const buffer = await file.arrayBuffer();
+          const wb = XLSX.read(buffer, { type: "array" });
+          const allRows = [];
+          for (const sheetName of wb.SheetNames) {
+            const sheet = wb.Sheets[sheetName];
+            const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, raw: false });
+            allRows.push(...rows);
+          }
+          imported = extractContactsFromRows(allRows);
+        } else {
+          const text = await file.text();
+          // For CSV/TSV, try row-aware extraction; otherwise fall back to free-text line parser.
+          if (["csv", "tsv"].includes(ext)) {
+            const sep = ext === "tsv" ? "\t" : ",";
+            const rows = text.split(/\r?\n/).map(line => line.split(sep));
+            imported = extractContactsFromRows(rows);
+          }
+          if (imported.length === 0) {
+            imported = parseContacts(text).contacts;
+          }
+        }
+      } catch (err) {
+        showFileFeedback(`Gagal membaca file "${file.name}". Pastikan file tidak rusak atau terenkripsi.`, true);
+        return;
+      }
+
+      if (imported.length === 0) {
+        showFileFeedback(`File "${file.name}" tidak mengandung nomor telepon yang valid.`, true);
+        return;
+      }
+
+      // Format cleanly into the textarea and merge with any existing numbers.
+      const existing = parseContacts(state.numbersRaw).contacts;
+      const existingPhones = new Set(existing.map(c => c.phone));
+      const newOnes = imported.filter(c => !existingPhones.has(c.phone));
+      const skippedDupes = imported.length - newOnes.length;
+
+      const formattedLines = newOnes.map(c => (c.name ? `${c.phone}, ${c.name}` : c.phone));
+      if (formattedLines.length > 0) {
+        state.numbersRaw = state.numbersRaw.trim()
+          ? `${state.numbersRaw.trim()}\n${formattedLines.join("\n")}`
+          : formattedLines.join("\n");
+        els.numbersInput.value = state.numbersRaw;
+        saveState();
+        render();
+      }
+
+      const dupeNote = skippedDupes > 0 ? ` (${skippedDupes} sudah ada sebelumnya)` : "";
+      showFileFeedback(`Berhasil ambil ${newOnes.length} nomor dari "${file.name}"${dupeNote}.`, false);
+    }
+
     let currentContacts = [];
 
     function render() {
       const { contacts, duplicates, invalid } = parseContacts(state.numbersRaw);
       currentContacts = contacts;
-      const sentSet = new Set(state.sentPhones);
 
-      // Mode buttons
       els.modeApp.classList.toggle("active", state.mode === "app");
       els.modeWeb.classList.toggle("active", state.mode === "web");
 
-      // Parse stats
       const chips = [];
-      chips.push(`<span class="chip">${contacts.length} valid</span>`);
+      chips.push(`<span class="chip ok">${contacts.length} valid</span>`);
       if (duplicates > 0) chips.push(`<span class="chip warn">${duplicates} duplikat dilewati</span>`);
-      if (invalid > 0) chips.push(`<span class="chip bad">${invalid} tidak valid</span>`);
+      if (invalid > 0) chips.push(`<span class="chip bad">${invalid} baris tanpa nomor</span>`);
       els.parseStats.innerHTML = chips.join(" ");
 
-      // Message stats & preview
       els.charCount.textContent = `${state.message.length} karakter`;
       if (state.message.trim()) {
         const sampleName = contacts[0]?.name || "";
@@ -583,27 +823,52 @@
         els.previewBox.hidden = true;
       }
 
-      // Progress
-      const sentCount = contacts.filter(c => sentSet.has(c.phone)).length;
+      const doneList = contacts.filter(c => Boolean(state.traceMap[c.phone]));
+      const pendingList = contacts.filter(c => !state.traceMap[c.phone]);
+      const sentCount = doneList.length;
       const total = contacts.length;
       const pct = total ? Math.round((sentCount / total) * 100) : 0;
-      els.progressText.textContent = `${sentCount} / ${total} terkirim`;
+
+      els.progressText.textContent = `${sentCount} / ${total} sudah dipencet (${pendingList.length} belum)`;
       els.progressFill.style.width = `${pct}%`;
 
-      const nextPending = contacts.find(c => !sentSet.has(c.phone));
+      els.filterAll.textContent = `Semua (${total})`;
+      els.filterPending.textContent = `Belum Dipencet (${pendingList.length})`;
+      els.filterDone.textContent = `Sudah Dipencet (${sentCount})`;
+      els.filterAll.classList.toggle("active", state.filter === "all");
+      els.filterPending.classList.toggle("active", state.filter === "pending");
+      els.filterDone.classList.toggle("active", state.filter === "done");
+
+      const nextPending = pendingList[0];
       els.sendNextBtn.disabled = !nextPending;
       els.sendNextBtn.textContent = nextPending
         ? `Kirim Berikutnya (${nextPending.name || formatDisplayPhone(nextPending.phone)}) →`
         : total > 0
-          ? "Semua Sudah Dibuka ✓"
+          ? "Semua Sudah Dipencet ✓"
           : "Kirim Berikutnya →";
       els.resetStatusBtn.disabled = sentCount === 0;
 
-      // Queue list
-      els.emptyState.hidden = total > 0;
+      const visibleContacts = state.filter === "pending"
+        ? pendingList
+        : state.filter === "done"
+          ? doneList
+          : contacts;
+
+      els.emptyState.hidden = visibleContacts.length > 0;
+      if (total > 0 && visibleContacts.length === 0) {
+        els.emptyState.textContent = state.filter === "pending"
+          ? "Semua nomor sudah dipencet!"
+          : "Belum ada nomor yang dipencet.";
+      } else {
+        els.emptyState.textContent = "Upload file atau paste daftar nomor di atas untuk membuat antrean kirim.";
+      }
+
       els.queueList.innerHTML = "";
-      contacts.forEach((contact, idx) => {
-        const isDone = sentSet.has(contact.phone);
+      visibleContacts.forEach((contact) => {
+        const origIdx = contacts.indexOf(contact);
+        const trace = state.traceMap[contact.phone];
+        const isDone = Boolean(trace);
+
         const li = document.createElement("li");
         li.className = `queue-item${isDone ? " done" : ""}`;
 
@@ -612,7 +877,7 @@
 
         const badge = document.createElement("span");
         badge.className = "item-index";
-        badge.textContent = isDone ? "✓" : String(idx + 1);
+        badge.textContent = isDone ? "✓" : String(origIdx + 1);
 
         const textWrap = document.createElement("div");
         const phoneEl = document.createElement("div");
@@ -620,12 +885,22 @@
         phoneEl.textContent = formatDisplayPhone(contact.phone);
         textWrap.appendChild(phoneEl);
 
+        const sub = document.createElement("div");
+        sub.className = "item-sub";
         if (contact.name) {
-          const nameEl = document.createElement("div");
-          nameEl.className = "item-name";
-          nameEl.textContent = contact.name;
-          textWrap.appendChild(nameEl);
+          const nameSpan = document.createElement("span");
+          nameSpan.textContent = contact.name;
+          sub.appendChild(nameSpan);
         }
+        if (isDone) {
+          const traceSpan = document.createElement("span");
+          traceSpan.className = "trace-time";
+          const timeStr = formatTraceTime(trace.lastAt);
+          const countStr = trace.count > 1 ? ` (${trace.count}x)` : "";
+          traceSpan.textContent = timeStr ? `Dipencet ${timeStr}${countStr}` : `Sudah dipencet${countStr}`;
+          sub.appendChild(traceSpan);
+        }
+        if (sub.childNodes.length > 0) textWrap.appendChild(sub);
 
         info.appendChild(badge);
         info.appendChild(textWrap);
@@ -636,8 +911,8 @@
         const statusBtn = document.createElement("button");
         statusBtn.type = "button";
         statusBtn.className = "status-pill";
-        statusBtn.title = "Klik untuk ubah status";
-        statusBtn.textContent = isDone ? "Sudah dibuka" : "Menunggu";
+        statusBtn.title = "Klik untuk ubah status manual";
+        statusBtn.textContent = isDone ? "Sudah dipencet" : "Belum";
         statusBtn.addEventListener("click", () => toggleSent(contact.phone));
 
         const sendBtn = document.createElement("button");
@@ -660,19 +935,20 @@
       const url = buildWhatsAppUrl(contact.phone, msg, state.mode);
       window.open(url, "_blank", "noopener,noreferrer");
 
-      if (!state.sentPhones.includes(contact.phone)) {
-        state.sentPhones.push(contact.phone);
-        saveState();
-        render();
-      }
+      const prev = state.traceMap[contact.phone];
+      state.traceMap[contact.phone] = {
+        count: (prev?.count || 0) + 1,
+        lastAt: new Date().toISOString()
+      };
+      saveState();
+      render();
     }
 
     function toggleSent(phone) {
-      const idx = state.sentPhones.indexOf(phone);
-      if (idx >= 0) {
-        state.sentPhones.splice(idx, 1);
+      if (state.traceMap[phone]) {
+        delete state.traceMap[phone];
       } else {
-        state.sentPhones.push(phone);
+        state.traceMap[phone] = { count: 1, lastAt: new Date().toISOString() };
       }
       saveState();
       render();
@@ -706,14 +982,17 @@
       render();
     });
 
+    els.filterAll.addEventListener("click", () => { state.filter = "all"; render(); });
+    els.filterPending.addEventListener("click", () => { state.filter = "pending"; render(); });
+    els.filterDone.addEventListener("click", () => { state.filter = "done"; render(); });
+
     els.sendNextBtn.addEventListener("click", () => {
-      const sentSet = new Set(state.sentPhones);
-      const next = currentContacts.find(c => !sentSet.has(c.phone));
+      const next = currentContacts.find(c => !state.traceMap[c.phone]);
       if (next) openAndMark(next);
     });
 
     els.resetStatusBtn.addEventListener("click", () => {
-      state.sentPhones = [];
+      state.traceMap = {};
       saveState();
       render();
     });
@@ -721,8 +1000,9 @@
     els.clearNumbersBtn.addEventListener("click", () => {
       if (!state.numbersRaw.trim()) return;
       state.numbersRaw = "";
-      state.sentPhones = [];
+      state.traceMap = {};
       els.numbersInput.value = "";
+      els.fileFeedback.hidden = true;
       saveState();
       render();
     });
@@ -737,6 +1017,35 @@
       render();
       el.focus();
       el.setSelectionRange(start + 6, start + 6);
+    });
+
+    // Dropzone & file input
+    els.dropzone.addEventListener("click", () => els.fileInput.click());
+    els.dropzone.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        els.fileInput.click();
+      }
+    });
+    els.fileInput.addEventListener("change", (e) => {
+      if (e.target.files?.[0]) {
+        handleFileUpload(e.target.files[0]);
+        e.target.value = "";
+      }
+    });
+    els.dropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      els.dropzone.classList.add("dragover");
+    });
+    els.dropzone.addEventListener("dragleave", () => {
+      els.dropzone.classList.remove("dragover");
+    });
+    els.dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      els.dropzone.classList.remove("dragover");
+      if (e.dataTransfer?.files?.[0]) {
+        handleFileUpload(e.dataTransfer.files[0]);
+      }
     });
 
     render();
