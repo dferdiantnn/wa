@@ -406,24 +406,69 @@
 
     .preview-box {
       margin-top: 10px;
-      padding: 10px 12px;
-      background: var(--done-bg);
-      border: 1px solid #166534;
+      padding: 12px;
+      background: #0b141a;
+      border: 1px solid var(--border);
       border-radius: 10px;
-      font-size: 0.84rem;
-      white-space: pre-wrap;
-      word-break: break-word;
-      color: #dcfce7;
     }
 
     .preview-title {
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.04em;
-      color: var(--done-text);
-      margin-bottom: 4px;
+      color: var(--muted);
+      margin-bottom: 8px;
     }
+
+    .wa-bubble {
+      display: inline-block;
+      max-width: 100%;
+      background: #005c4b;
+      color: #e9edef;
+      padding: 8px 12px 6px;
+      border-radius: 10px 10px 2px 10px;
+      font-size: 0.88rem;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+
+    .wa-bubble code {
+      background: rgba(0, 0, 0, 0.28);
+      padding: 1px 4px;
+      border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.84em;
+    }
+
+    .wa-bubble-meta {
+      text-align: right;
+      font-size: 0.68rem;
+      color: rgba(233, 237, 239, 0.7);
+      margin-top: 4px;
+    }
+
+    .format-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-bottom: 8px;
+      align-items: center;
+    }
+
+    .fmt-btn {
+      border: 1px solid var(--border);
+      background: #1e222b;
+      color: var(--text);
+      padding: 4px 9px;
+      border-radius: 7px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .fmt-btn:hover { background: #272c38; }
+    .fmt-sep { width: 1px; height: 18px; background: var(--border); margin: 0 2px; }
   </style>
 </head>
 <body>
@@ -468,19 +513,37 @@
       <div class="card">
         <label class="field-label" for="messageInput">
           <span>2. Format Pesan Promo</span>
-          <span class="hint">Gunakan <code>{nama}</code> bila ada nama customer</span>
+          <span class="hint">Blok teks lalu klik format, atau pakai <code>{nama}</code></span>
         </label>
+        <div class="format-bar" role="toolbar" aria-label="Format teks WhatsApp">
+          <button type="button" class="fmt-btn" data-wrap="*" title="Tebal (*teks*)"><strong>B</strong></button>
+          <button type="button" class="fmt-btn" data-wrap="_" title="Miring (_teks_)"><em>I</em></button>
+          <button type="button" class="fmt-btn" data-wrap="~" title="Coret (~teks~)"><s>S</s></button>
+          <button type="button" class="fmt-btn" data-wrap="```" title="Monospace"><code>&lt;/&gt;</code></button>
+          <button type="button" class="fmt-btn" id="insertNameBtn" title="Sisipkan nama customer">{nama}</button>
+          <span class="fmt-sep" aria-hidden="true"></span>
+          <button type="button" class="fmt-btn" data-emoji="👋" title="Emoji">👋</button>
+          <button type="button" class="fmt-btn" data-emoji="🍱" title="Emoji">🍱</button>
+          <button type="button" class="fmt-btn" data-emoji="🔥" title="Emoji">🔥</button>
+          <button type="button" class="fmt-btn" data-emoji="🎉" title="Emoji">🎉</button>
+          <button type="button" class="fmt-btn" data-emoji="✨" title="Emoji">✨</button>
+          <button type="button" class="fmt-btn" data-emoji="👉" title="Emoji">👉</button>
+          <button type="button" class="fmt-btn" data-emoji="🙏" title="Emoji">🙏</button>
+        </div>
         <textarea
           id="messageInput"
-          placeholder="Halo Kak {nama}! 👋&#10;Bulan ini ada promo spesial dari HokBen nih...&#10;&#10;Yuk mampir atau pesan sekarang!"
+          placeholder="Halo Kak {nama}! 👋&#10;Bulan ini ada *promo spesial* dari HokBen nih...&#10;&#10;Yuk mampir atau pesan sekarang!"
         ></textarea>
         <div class="meta-row">
-          <button type="button" class="btn btn-sm" id="insertNameBtn">+ Sisipkan {nama}</button>
+          <span class="hint">Format WA: <code>*tebal*</code> <code>_miring_</code> <code>~coret~</code></span>
           <span id="charCount">0 karakter</span>
         </div>
         <div class="preview-box" id="previewBox" hidden>
-          <div class="preview-title">Preview Pesan (penerima pertama)</div>
-          <div id="previewText"></div>
+          <div class="preview-title">Preview Tampilan di WhatsApp (penerima pertama)</div>
+          <div class="wa-bubble">
+            <div id="previewText"></div>
+            <div class="wa-bubble-meta" id="previewTime">12:00 ✓✓</div>
+          </div>
         </div>
       </div>
     </section>
@@ -645,6 +708,24 @@
         .trim();
     }
 
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Renders WhatsApp markdown (*bold*, _italic_, ~strike~, ```mono```) safely as HTML.
+    function renderWhatsAppHtml(text) {
+      let safe = escapeHtml(text);
+      safe = safe.replace(/```([\s\S]+?)```/g, "<code>$1</code>");
+      safe = safe.replace(/\*([^*\n]+)\*/g, "<strong>$1</strong>");
+      safe = safe.replace(/_([^_\n]+)_/g, "<em>$1</em>");
+      safe = safe.replace(/~([^~\n]+)~/g, "<s>$1</s>");
+      return safe.replace(/\r?\n/g, "<br>");
+    }
+
     function buildWhatsAppUrl(phone, text, mode) {
       const encoded = encodeURIComponent(text);
       if (mode === "web") {
@@ -708,6 +789,7 @@
       charCount: document.getElementById("charCount"),
       previewBox: document.getElementById("previewBox"),
       previewText: document.getElementById("previewText"),
+      previewTime: document.getElementById("previewTime"),
       progressText: document.getElementById("progressText"),
       progressFill: document.getElementById("progressFill"),
       queueList: document.getElementById("queueList"),
@@ -820,7 +902,9 @@
       els.charCount.textContent = `${state.message.length} karakter`;
       if (state.message.trim()) {
         const sampleName = contacts[0]?.name || "";
-        els.previewText.textContent = formatMessage(state.message, sampleName);
+        const rendered = formatMessage(state.message, sampleName);
+        els.previewText.innerHTML = renderWhatsAppHtml(rendered);
+        els.previewTime.textContent = `${formatTraceTime(new Date().toISOString())} ✓✓`;
         els.previewBox.hidden = false;
       } else {
         els.previewBox.hidden = true;
@@ -1010,16 +1094,41 @@
       render();
     });
 
-    els.insertNameBtn.addEventListener("click", () => {
+    function insertAtCursor(insertText) {
       const el = els.messageInput;
       const start = el.selectionStart ?? el.value.length;
       const end = el.selectionEnd ?? el.value.length;
-      el.value = el.value.slice(0, start) + "{nama}" + el.value.slice(end);
+      el.value = el.value.slice(0, start) + insertText + el.value.slice(end);
       state.message = el.value;
       saveState();
       render();
       el.focus();
-      el.setSelectionRange(start + 6, start + 6);
+      const pos = start + insertText.length;
+      el.setSelectionRange(pos, pos);
+    }
+
+    function wrapSelection(marker) {
+      const el = els.messageInput;
+      const start = el.selectionStart ?? el.value.length;
+      const end = el.selectionEnd ?? el.value.length;
+      const selected = el.value.slice(start, end) || "teks";
+      const wrapped = `${marker}${selected}${marker}`;
+      el.value = el.value.slice(0, start) + wrapped + el.value.slice(end);
+      state.message = el.value;
+      saveState();
+      render();
+      el.focus();
+      el.setSelectionRange(start + marker.length, start + marker.length + selected.length);
+    }
+
+    els.insertNameBtn.addEventListener("click", () => insertAtCursor("{nama}"));
+
+    document.querySelectorAll(".fmt-btn[data-wrap]").forEach((btn) => {
+      btn.addEventListener("click", () => wrapSelection(btn.dataset.wrap));
+    });
+
+    document.querySelectorAll(".fmt-btn[data-emoji]").forEach((btn) => {
+      btn.addEventListener("click", () => insertAtCursor(btn.dataset.emoji));
     });
 
     // Dropzone & file input
