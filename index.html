@@ -4,43 +4,64 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>WA Promo Sender — Kirim Tanpa Save Nomor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" defer></script>
   <style>
     :root {
       color-scheme: dark;
-      --bg: #0f1115;
-      --card: #171a21;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --border: #2a2f3a;
-      --wa: #16a34a;
-      --wa-hover: #15803d;
-      --accent: #f59e0b;
-      --accent-soft: #451a03;
-      --danger: #f87171;
-      --danger-bg: #450a0a;
-      --done-bg: #0f291e;
-      --done-text: #86efac;
+      --bg: #262930;
+      --card: #323640;
+      --surface: #2b2f38;
+      --text: #f8fafc;
+      --muted: #b4bcc8;
+      --ink: #0b0c0f;
+      --pink: #ff4fa3;
+      --pink-hover: #ff2e93;
+      --pink-soft: #4a2338;
+      --pink-text: #ffd1e8;
+      --done-bg: #3b2634;
+      --done-border: #ff4fa3;
+      --danger: #ff7b89;
+      --danger-bg: #4a1d24;
+      --warn-bg: #45351a;
+      --warn-text: #fde68a;
+      --shadow-sm: 2px 2px 0 0 var(--ink);
+      --shadow: 3px 3px 0 0 var(--ink);
+      --shadow-lg: 4px 4px 0 0 var(--ink);
+      --shadow-pink: 3px 3px 0 0 var(--pink);
     }
 
     * { box-sizing: border-box; }
 
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
-      padding: 20px 16px 48px;
+      padding-bottom: 56px;
     }
 
-    .container {
-      max-width: 960px;
+    code, .item-phone, .item-index {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    /* Sticky GitTrend-style neo-brutalist navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--card);
+      border-bottom: 2px solid var(--ink);
+      padding: 10px 16px;
+      margin-bottom: 24px;
+    }
+
+    .navbar-inner {
+      max-width: 980px;
       margin: 0 auto;
-    }
-
-    header {
-      margin-bottom: 20px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -48,50 +69,92 @@
       gap: 12px;
     }
 
-    h1 {
-      margin: 0;
-      font-size: 1.4rem;
-      font-weight: 700;
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--pink);
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      border-radius: 7px;
+      padding: 6px 13px;
+      font-size: 1rem;
+      font-weight: 800;
       letter-spacing: -0.02em;
+      box-shadow: var(--shadow-sm);
+      user-select: none;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    .hero {
+      margin-bottom: 20px;
+    }
+
+    .hero-eyebrow {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--pink-text);
+      margin-bottom: 4px;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: 1.65rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
     }
 
     .subtitle {
-      margin: 2px 0 0;
+      margin: 4px 0 0;
       color: var(--muted);
-      font-size: 0.9rem;
+      font-size: 0.92rem;
     }
 
     .mode-switch, .filter-tabs {
       display: inline-flex;
-      background: #0b0d11;
-      padding: 3px;
-      border-radius: 10px;
-      gap: 2px;
-      border: 1px solid var(--border);
+      flex-wrap: wrap;
+      gap: 8px;
     }
 
     .mode-switch button, .filter-tabs button {
-      border: none;
-      background: transparent;
-      padding: 6px 12px;
-      border-radius: 8px;
+      border: 2px solid var(--ink);
+      background: var(--surface);
+      padding: 6px 13px;
+      border-radius: 7px;
+      font-family: inherit;
       font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--muted);
+      font-weight: 700;
+      color: var(--text);
       cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.08s, box-shadow 0.08s, background 0.12s;
+    }
+
+    .mode-switch button:hover, .filter-tabs button:hover {
+      background: var(--pink-soft);
+      transform: translate(-1px, -1px);
+      box-shadow: 3px 3px 0 0 var(--ink);
     }
 
     .mode-switch button.active, .filter-tabs button.active {
-      background: #232834;
-      color: var(--text);
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+      background: var(--pink);
+      color: var(--ink);
     }
 
     .grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 16px;
-      margin-bottom: 16px;
+      gap: 18px;
+      margin-bottom: 18px;
     }
 
     @media (max-width: 760px) {
@@ -100,47 +163,60 @@
 
     .card {
       background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      padding: 18px;
+      box-shadow: var(--shadow);
     }
 
     label.field-label {
       display: flex;
       justify-content: space-between;
-      align-items: baseline;
+      align-items: center;
       flex-wrap: wrap;
-      gap: 4px;
-      font-weight: 600;
-      font-size: 0.92rem;
-      margin-bottom: 8px;
+      gap: 6px;
+      font-weight: 800;
+      font-size: 0.96rem;
+      margin-bottom: 10px;
+    }
+
+    .step-tag {
+      display: inline-block;
+      background: var(--pink);
+      color: var(--ink);
+      border: 1.5px solid var(--ink);
+      border-radius: 5px;
+      padding: 1px 7px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      margin-right: 6px;
+      vertical-align: 1px;
     }
 
     .hint {
-      font-weight: 400;
+      font-weight: 500;
       font-size: 0.78rem;
       color: var(--muted);
     }
 
     .dropzone {
-      border: 1.5px dashed #374151;
-      border-radius: 10px;
+      border: 2px dashed var(--pink);
+      border-radius: 8px;
       padding: 10px 12px;
       margin-bottom: 10px;
-      background: #12151b;
+      background: var(--surface);
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
       cursor: pointer;
-      transition: border-color 0.15s, background 0.15s;
+      transition: background 0.15s, transform 0.08s;
     }
 
     .dropzone:hover, .dropzone.dragover {
-      border-color: var(--wa);
-      background: var(--done-bg);
+      background: var(--pink-soft);
+      transform: translate(-1px, -1px);
     }
 
     .dropzone-text {
@@ -153,38 +229,39 @@
     }
 
     .file-feedback {
-      margin-bottom: 8px;
-      padding: 8px 10px;
-      border-radius: 8px;
+      margin-bottom: 10px;
+      padding: 8px 11px;
+      border-radius: 7px;
+      border: 1.5px solid var(--ink);
       font-size: 0.8rem;
-      font-weight: 500;
+      font-weight: 600;
     }
 
-    .file-feedback.ok { background: var(--done-bg); color: var(--done-text); border: 1px solid #166534; }
-    .file-feedback.err { background: var(--danger-bg); color: #fca5a5; border: 1px solid #7f1d1d; }
+    .file-feedback.ok { background: var(--pink-soft); color: var(--pink-text); }
+    .file-feedback.err { background: var(--danger-bg); color: #fecaca; }
 
     textarea {
       width: 100%;
       min-height: 160px;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
+      padding: 11px 12px;
+      border: 2px solid var(--ink);
+      border-radius: 8px;
       font-family: inherit;
       font-size: 0.9rem;
       resize: vertical;
       color: var(--text);
-      background: #11141a;
+      background: var(--surface);
+      box-shadow: inset 1px 1px 0 rgba(0, 0, 0, 0.25);
     }
 
     textarea:focus {
       outline: none;
-      border-color: var(--wa);
-      background: #0d1015;
-      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.22);
+      border-color: var(--pink);
+      box-shadow: 0 0 0 3px rgba(255, 79, 163, 0.25);
     }
 
     .meta-row {
-      margin-top: 8px;
+      margin-top: 10px;
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
@@ -198,67 +275,78 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: #232834;
-      color: #d1d5db;
-      font-size: 0.76rem;
-      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 5px;
+      border: 1.5px solid var(--ink);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.72rem;
+      font-weight: 700;
     }
 
-    .chip.ok { background: #14532d; color: #bbf7d0; }
-    .chip.warn { background: var(--accent-soft); color: #fde68a; }
-    .chip.bad { background: var(--danger-bg); color: #fca5a5; }
+    .chip.ok { background: var(--pink); color: var(--ink); }
+    .chip.warn { background: var(--warn-bg); color: var(--warn-text); }
+    .chip.bad { background: var(--danger-bg); color: #fecaca; }
 
     .btn {
-      border: 1px solid var(--border);
-      background: #1e222b;
+      border: 2px solid var(--ink);
+      background: var(--surface);
       color: var(--text);
       padding: 8px 14px;
-      border-radius: 9px;
-      font-size: 0.86rem;
-      font-weight: 600;
+      border-radius: 7px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      transition: background 0.12s, transform 0.05s;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.08s, box-shadow 0.08s, background 0.12s;
     }
 
-    .btn:hover:not(:disabled) { background: #272c38; }
-    .btn:active:not(:disabled) { transform: translateY(1px); }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn:hover:not(:disabled) {
+      background: var(--pink-soft);
+      transform: translate(-1px, -1px);
+      box-shadow: var(--shadow);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 0 0 0 0 var(--ink);
+    }
+
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
 
     .btn-primary {
-      background: var(--wa);
-      border-color: var(--wa);
-      color: #fff;
+      background: var(--pink);
+      color: var(--ink);
     }
 
-    .btn-primary:hover:not(:disabled) { background: var(--wa-hover); }
+    .btn-primary:hover:not(:disabled) { background: var(--pink-hover); color: #fff; }
 
     .btn-sm {
       padding: 5px 10px;
       font-size: 0.78rem;
-      border-radius: 7px;
+      border-radius: 6px;
     }
 
     .btn-ghost-danger {
       color: var(--danger);
-      border-color: transparent;
-      background: transparent;
+      border-color: var(--ink);
+      background: var(--danger-bg);
     }
 
-    .btn-ghost-danger:hover:not(:disabled) { background: var(--danger-bg); }
+    .btn-ghost-danger:hover:not(:disabled) { background: #6b212b; color: #fff; }
 
     .queue-header {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 12px;
+      gap: 14px;
+      margin-bottom: 14px;
     }
 
     .progress-wrap {
@@ -268,14 +356,17 @@
     .progress-label {
       display: flex;
       justify-content: space-between;
-      font-size: 0.86rem;
-      font-weight: 600;
-      margin-bottom: 5px;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      margin-bottom: 7px;
     }
 
     .progress-bar {
-      height: 8px;
-      background: #262b36;
+      height: 12px;
+      background: var(--surface);
+      border: 2px solid var(--ink);
       border-radius: 999px;
       overflow: hidden;
     }
@@ -283,7 +374,7 @@
     .progress-fill {
       height: 100%;
       width: 0%;
-      background: var(--wa);
+      background: var(--pink);
       transition: width 0.2s ease;
     }
 
@@ -293,9 +384,9 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 12px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 2px dashed rgba(255, 255, 255, 0.14);
     }
 
     .actions {
@@ -311,7 +402,7 @@
       padding: 0;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 10px;
     }
 
     .queue-item {
@@ -320,44 +411,59 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: #13161c;
+      padding: 12px 14px;
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.08s, box-shadow 0.08s;
+    }
+
+    .queue-item:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: var(--shadow);
+    }
+
+    /* Highlight the first pending contact with GitTrend's signature accent offset shadow */
+    .queue-item.next-up {
+      box-shadow: var(--shadow-pink);
     }
 
     .queue-item.done {
       background: var(--done-bg);
-      border-color: #166534;
+      border-color: var(--pink);
+      box-shadow: 2px 2px 0 0 var(--ink);
     }
 
     .item-info {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       min-width: 0;
     }
 
     .item-index {
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      background: #232834;
-      color: #d1d5db;
+      width: 32px;
+      height: 32px;
+      border-radius: 7px;
+      border: 1.5px solid var(--ink);
+      background: var(--card);
+      color: var(--text);
       font-size: 0.78rem;
-      font-weight: 700;
+      font-weight: 800;
       display: grid;
       place-items: center;
       flex-shrink: 0;
     }
 
+    .queue-item.next-up .item-index,
     .queue-item.done .item-index {
-      background: var(--wa);
-      color: #fff;
+      background: var(--pink);
+      color: var(--ink);
     }
 
     .item-phone {
-      font-weight: 600;
+      font-weight: 700;
       font-size: 0.94rem;
       font-variant-numeric: tabular-nums;
     }
@@ -368,11 +474,12 @@
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
+      margin-top: 2px;
     }
 
     .trace-time {
-      color: var(--done-text);
-      font-weight: 600;
+      color: var(--pink-text);
+      font-weight: 700;
     }
 
     .item-actions {
@@ -382,19 +489,20 @@
     }
 
     .status-pill {
-      border: none;
+      border: 1.5px solid var(--ink);
       padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      font-weight: 600;
+      border-radius: 5px;
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 700;
       cursor: pointer;
-      background: #232834;
-      color: #d1d5db;
+      background: var(--card);
+      color: var(--muted);
     }
 
     .queue-item.done .status-pill {
-      background: #14532d;
-      color: #bbf7d0;
+      background: var(--pink-soft);
+      color: var(--pink-text);
     }
 
     .empty {
@@ -402,31 +510,35 @@
       padding: 28px 12px;
       color: var(--muted);
       font-size: 0.9rem;
+      border: 2px dashed rgba(255, 255, 255, 0.15);
+      border-radius: 8px;
     }
 
     .preview-box {
-      margin-top: 10px;
+      margin-top: 12px;
       padding: 12px;
-      background: #0b141a;
-      border: 1px solid var(--border);
-      border-radius: 10px;
+      background: #20232a;
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      box-shadow: var(--shadow-sm);
     }
 
     .preview-title {
       font-size: 0.72rem;
-      font-weight: 700;
+      font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--muted);
+      letter-spacing: 0.06em;
+      color: var(--pink-text);
       margin-bottom: 8px;
     }
 
     .wa-bubble {
       display: inline-block;
       max-width: 100%;
-      background: #005c4b;
-      color: #e9edef;
-      padding: 8px 12px 6px;
+      background: #402636;
+      border: 1.5px solid var(--pink);
+      color: #fff5fa;
+      padding: 9px 13px 6px;
       border-radius: 10px 10px 2px 10px;
       font-size: 0.88rem;
       line-height: 1.45;
@@ -434,60 +546,66 @@
     }
 
     .wa-bubble code {
-      background: rgba(0, 0, 0, 0.28);
+      background: rgba(0, 0, 0, 0.35);
       padding: 1px 4px;
       border-radius: 4px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 0.84em;
     }
 
     .wa-bubble-meta {
       text-align: right;
       font-size: 0.68rem;
-      color: rgba(233, 237, 239, 0.7);
+      color: var(--pink-text);
       margin-top: 4px;
     }
 
     .format-bar {
       display: flex;
       flex-wrap: wrap;
-      gap: 4px;
+      gap: 5px;
       margin-bottom: 8px;
       align-items: center;
     }
 
     .fmt-btn {
-      border: 1px solid var(--border);
-      background: #1e222b;
+      border: 1.5px solid var(--ink);
+      background: var(--surface);
       color: var(--text);
       padding: 4px 9px;
-      border-radius: 7px;
+      border-radius: 6px;
+      font-family: inherit;
       font-size: 0.78rem;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
+      box-shadow: 1.5px 1.5px 0 0 var(--ink);
     }
 
-    .fmt-btn:hover { background: #272c38; }
-    .fmt-sep { width: 1px; height: 18px; background: var(--border); margin: 0 2px; }
+    .fmt-btn:hover { background: var(--pink); color: var(--ink); }
+    .fmt-sep { width: 2px; height: 18px; background: var(--ink); margin: 0 2px; opacity: 0.5; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div>
-        <h1>WA Promo Sender</h1>
-        <p class="subtitle">Upload file atau paste nomor bebas format, kirim promo WA tanpa save kontak.</p>
-      </div>
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <div class="brand-badge">⚡ WA Promo Sender</div>
       <div class="mode-switch" role="group" aria-label="Target buka WhatsApp">
         <button type="button" id="modeApp" class="active">wa.me (App / HP)</button>
         <button type="button" id="modeWeb">WhatsApp Web (Laptop)</button>
       </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <header class="hero">
+      <span class="hero-eyebrow">Bulk WhatsApp Queue · Tanpa Save Kontak</span>
+      <h1>Kirim Pesan Promo Lebih Cepat</h1>
+      <p class="subtitle">Upload file apa saja atau paste nomor bebas format, atur pesan promo, lalu pantau trace pengiriman.</p>
     </header>
 
     <section class="grid">
       <div class="card">
         <label class="field-label" for="numbersInput">
-          <span>1. Daftar Nomor WhatsApp</span>
+          <span><span class="step-tag">#1</span>Daftar Nomor WhatsApp</span>
           <span class="hint">Bebas format: <code>08xx</code>, <code>+62</code>, <code>xxxx-xxxx</code></span>
         </label>
 
@@ -512,7 +630,7 @@
 
       <div class="card">
         <label class="field-label" for="messageInput">
-          <span>2. Format Pesan Promo</span>
+          <span><span class="step-tag">#2</span>Format Pesan Promo</span>
           <span class="hint">Blok teks lalu klik format, atau pakai <code>{nama}</code></span>
         </label>
         <div class="format-bar" role="toolbar" aria-label="Format teks WhatsApp">
@@ -552,7 +670,7 @@
       <div class="queue-header">
         <div class="progress-wrap">
           <div class="progress-label">
-            <span>3. Antrean &amp; Trace Pengiriman</span>
+            <span><span class="step-tag">#3</span>Antrean &amp; Trace Pengiriman</span>
             <span id="progressText">0 / 0 sudah dipencet</span>
           </div>
           <div class="progress-bar">
@@ -956,8 +1074,9 @@
         const trace = state.traceMap[contact.phone];
         const isDone = Boolean(trace);
 
+        const isNextUp = nextPending && contact.phone === nextPending.phone;
         const li = document.createElement("li");
-        li.className = `queue-item${isDone ? " done" : ""}`;
+        li.className = `queue-item${isDone ? " done" : ""}${isNextUp ? " next-up" : ""}`;
 
         const info = document.createElement("div");
         info.className = "item-info";
